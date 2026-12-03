@@ -14,8 +14,28 @@ function toPublicNote(note) {
 
 export async function listNotes(req, res, next) {
   try {
-    const notes = await noteService.listNotes(req.user.id);
+    const notes = await noteService.listNotes(req.user.id, req.query.q?.trim());
     res.json({ notes: notes.map(toPublicNote) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function exportNotes(req, res, next) {
+  try {
+    const notes = await noteService.listNotes(req.user.id);
+    res.setHeader('Content-Disposition', 'attachment; filename="notenest-notes.json"');
+    res.json({ notes: notes.map(toPublicNote) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function importNotes(req, res, next) {
+  try {
+    const created = await noteService.importNotes(req.user.id, req.body.notes);
+    logger.info({ userId: req.user.id, count: created.length }, 'Notes imported');
+    res.status(201).json({ imported: created.length, notes: created.map(toPublicNote) });
   } catch (err) {
     next(err);
   }

@@ -8,12 +8,28 @@ function ownedFilter(noteId, ownerId) {
   return { _id: noteId, owner: ownerId };
 }
 
-export async function listNotes(ownerId) {
-  return Note.find({ owner: ownerId }).sort({ updatedAt: -1 });
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export async function listNotes(ownerId, search) {
+  const filter = { owner: ownerId };
+
+  if (search) {
+    const pattern = new RegExp(escapeRegExp(search), 'i');
+    filter.$or = [{ title: pattern }, { content: pattern }];
+  }
+
+  return Note.find(filter).sort({ updatedAt: -1 });
 }
 
 export async function createNote(ownerId, { title, content }) {
   return Note.create({ title, content, owner: ownerId });
+}
+
+export async function importNotes(ownerId, notes) {
+  const documents = notes.map((note) => ({ ...note, owner: ownerId }));
+  return Note.insertMany(documents);
 }
 
 export async function getOwnedNote(noteId, ownerId) {

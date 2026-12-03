@@ -19,3 +19,15 @@ export const updateNoteSchema = z.object({
   title: titleSchema,
   content: contentSchema,
 });
+
+const importableNoteSchema = z.object({
+  title: titleSchema,
+  content: contentSchema.optional().default(''),
+});
+
+export const importNotesSchema = z.object({
+  notes: z
+    .array(importableNoteSchema)
+    .min(1, 'The import file must contain at least one note.')
+    .max(500, 'You can import at most 500 notes at a time.'),
+});
