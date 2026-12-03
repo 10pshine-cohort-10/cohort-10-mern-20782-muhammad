@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from 'axios';
 import { deleteNote, fetchNotes } from '../api/notes';
 
 export default function useNotes() {
@@ -9,33 +8,21 @@ export default function useNotes() {
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState('');
 
-  const loadNotes = useCallback(
-    async (signal) => {
-      setStatus('loading');
-      setError('');
+  const loadNotes = useCallback(async (search = '') => {
+    setStatus('loading');
+    setError('');
 
-      try {
-        const res = await fetchNotes({ signal });
-        setNotes(res.data.notes);
-        setStatus('ready');
-      } catch (err) {
-        if (axios.isCancel(err)) {
-          return;
-        }
-        setError(
-          err.response?.data?.error?.message || 'Could not load your notes. Please try again.'
-        );
-        setStatus('error');
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    loadNotes(controller.signal);
-    return () => controller.abort();
-  }, [loadNotes]);
+    try {
+      const res = await fetchNotes({ q: search });
+      setNotes(res.data.notes);
+      setStatus('ready');
+    } catch (err) {
+      setError(
+        err.response?.data?.error?.message || 'Could not load your notes. Please try again.'
+      );
+      setStatus('error');
+    }
+  }, []);
 
   useEffect(() => {
     if (!deleteError) {

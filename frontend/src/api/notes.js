@@ -1,7 +1,10 @@
 import client from './client';
 
-export function fetchNotes(config) {
-  return client.get('/notes', config);
+export function fetchNotes({ q, signal } = {}) {
+  return client.get('/notes', {
+    params: q ? { q } : undefined,
+    signal,
+  });
 }
 
 export function fetchNote(id) {
@@ -18,4 +21,13 @@ export function updateNote(id, payload) {
 
 export function deleteNote(id) {
   return client.delete(`/notes/${id}`);
+}
+
+export function exportNotes() {
+  return client.get('/notes/export', { responseType: 'blob' });
+}
+
+export function importNotes(fileText) {
+  const payload = JSON.parse(fileText);
+  return client.post('/notes/import', payload);
 }

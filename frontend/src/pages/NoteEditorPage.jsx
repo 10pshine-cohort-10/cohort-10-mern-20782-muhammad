@@ -1,7 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { createNote, fetchNote, updateNote } from '../api/notes';
+
+const TOOLBAR_ACTIONS = [
+  { command: 'bold', title: 'Bold', content: <b>B</b> },
+  { command: 'italic', title: 'Italic', content: <i>I</i> },
+  { command: 'underline', title: 'Underline', content: <u>U</u> },
+  { command: 'insertUnorderedList', title: 'Bulleted list', content: '• List' },
+  { command: 'insertOrderedList', title: 'Numbered list', content: '1. List' },
+];
 
 export default function NoteEditorPage() {
   const { id } = useParams();
@@ -13,6 +21,7 @@ export default function NoteEditorPage() {
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const contentRef = useRef(null);
 
   useEffect(() => {
     if (!id) {
@@ -46,6 +55,22 @@ export default function NoteEditorPage() {
       active = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!loading && contentRef.current) {
+      contentRef.current.innerHTML = form.content;
+    }
+  }, [loading, id]);
+
+  function syncContent() {
+    setForm((prev) => ({ ...prev, content: contentRef.current?.innerHTML ?? '' }));
+  }
+
+  function execCommand(command) {
+    contentRef.current?.focus();
+    document.execCommand(command);
+    syncContent();
+  }
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -133,13 +158,33 @@ export default function NoteEditorPage() {
                 autoFocus={!isEditing}
                 disabled={saving}
               />
-              <textarea
-                className="editor-content"
-                name="content"
-                value={form.content}
-                onChange={handleChange}
-                placeholder="Start writing…"
-                disabled={saving}
+
+              <div className="editor-toolbar" role="toolbar" aria-label="Text formatting">
+                {TOOLBAR_ACTIONS.map((action) => (
+                  <button
+                    key={action.command}
+                    type="button"
+                    className="toolbar-btn"
+                    title={action.title}
+                    aria-label={action.title}
+                    onClick={() => execCommand(action.command)}
+                    disabled={saving}
+                  >
+                    {action.content}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                className="editor-content editor-content-rich"
+                contentEditable={!saving}
+                suppressContentEditableWarning
+                ref={contentRef}
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Note content"
+                data-placeholder="Start writing…"
+                onInput={syncContent}
               />
             </div>
           </form>
