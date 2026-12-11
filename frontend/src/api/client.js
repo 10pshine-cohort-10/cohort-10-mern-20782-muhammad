@@ -9,6 +9,12 @@ try {
   memoryToken = null;
 }
 
+window.addEventListener('storage', (e) => {
+  if (e.key === TOKEN_KEY) {
+    memoryToken = e.newValue;
+  }
+});
+
 export function getToken() {
   return memoryToken;
 }
