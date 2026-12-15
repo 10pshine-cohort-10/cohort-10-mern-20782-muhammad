@@ -3,12 +3,20 @@ import axios from 'axios';
 const TOKEN_KEY = 'notes_app_token';
 let memoryToken = null;
 
-export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) ?? memoryToken;
-  } catch {
-    return memoryToken;
+try {
+  memoryToken = localStorage.getItem(TOKEN_KEY);
+} catch {
+  memoryToken = null;
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === TOKEN_KEY) {
+    memoryToken = e.newValue;
   }
+});
+
+export function getToken() {
+  return memoryToken;
 }
 
 export function setToken(token) {
